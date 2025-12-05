@@ -94,8 +94,6 @@ export default function Home() {
 
   // NAVEGAÇÃO PARA PROFILE
   const handleUserPress = (user: User) => {
-    // Passa o usuário inteiro como parâmetro
-    // Expo Router serializa automaticamente
     router.push({
       pathname: `/profile/${user.login.username}`,
       params: { userData: JSON.stringify(user) }
