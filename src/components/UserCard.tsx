@@ -1,9 +1,6 @@
-// src/components/UserCard.tsx
-
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { User, getFullName } from '../types/User';
-
 /**
  * EXPLICAÇÃO:
  * Card de usuário para a lista
@@ -15,6 +12,7 @@ import { User, getFullName } from '../types/User';
 interface UserCardProps {
   user: User;
   onPress: () => void;
+  isFavorite: boolean;
 }
 
 export default function UserCard({ user, onPress }: UserCardProps) {
@@ -55,16 +53,22 @@ const styles = StyleSheet.create({
   },
   info: {
     flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
   },
   name: {
     fontSize: 16,
     fontWeight: '600',
     color: '#333',
-    marginBottom: 4,
+    marginBottom: 0,
   },
   username: {
     fontSize: 14,
     color: '#666',
+  },
+  favoriteIcon: {
+    marginLeft: 8,
   },
   arrow: {
     fontSize: 24,

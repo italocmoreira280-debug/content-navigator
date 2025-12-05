@@ -1,10 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, FlatList, StyleSheet, Text, RefreshControl } from 'react-native';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { User } from '../src/types/User';
 import { fetchUsers, fetchNewUsers } from '../src/services/api';
 import UserCard from '../src/components/UserCard';
 import LoadingSpinner from '../src/components/LoadingSpinner';
+import { getFavorites } from '../src/utils/favorites';
 
 /*
  * ARQUITETURA:
@@ -28,22 +29,44 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const [favoriteUsernames, setFavoriteUsernames] = useState<string[]>([]);
 
   // NAVEGAÇÃO 
   const router = useRouter();
 
-  // CARREGA USUÁRIOS
+  // FUNÇÃO PARA ATUALIZAR FAVORITOS
+  const updateFavorites = async () => {
+    try {
+      const favData = await getFavorites();
+      setFavoriteUsernames(favData);
+    } catch (e) {
+      console.error("Erro ao atualizar favoritos", e);
+    }
+  };
+  
+  // CARREGA USUÁRIOS NA MONTAGEM
   useEffect(() => {
     loadUsers();
   }, []);
 
-  // FUNÇÃO PARA CARREGAR USUÁRIOS 
+  // ATUALIZA FAVORITOS QUANDO A TELA GANHA FOCO
+  useFocusEffect(
+    useCallback(() => {
+      updateFavorites(); 
+    }, [])
+  );
+
+  // FUNÇÃO PARA CARREGAR USUÁRIOS E FAVORITOS
   const loadUsers = async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await fetchUsers(20);
-      setUsers(data);
+      const [userData, favData] = await Promise.all([
+      fetchUsers(20),
+      getFavorites()
+    ]);
+      setUsers(userData);
+      setFavoriteUsernames(favData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao carregar usuários');
     } finally {
@@ -56,8 +79,12 @@ export default function Home() {
     try {
       setRefreshing(true);
       setError(null);
-      const data = await fetchNewUsers(20);
-      setUsers(data);
+      const [userData, favData] = await Promise.all([
+      fetchNewUsers(20),
+      getFavorites()
+    ]);
+      setUsers(userData);
+      setFavoriteUsernames(favData);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erro ao atualizar');
     } finally {
@@ -104,11 +131,15 @@ export default function Home() {
         data={users}
         keyExtractor={(item) => item.login.uuid}
         renderItem={({ item }) => (
-          <UserCard user={item} onPress={() => handleUserPress(item)} />
+          <UserCard
+            user={item}
+            onPress={() => handleUserPress(item)}
+            isFavorite={favoriteUsernames.includes(item.login.username)}
+          />
         )}
         refreshControl={
-          <RefreshControl 
-            refreshing={refreshing} 
+          <RefreshControl
+            refreshing={refreshing}
             onRefresh={onRefresh}
             colors={['#007AFF']}
           />
