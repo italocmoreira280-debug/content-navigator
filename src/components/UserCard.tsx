@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, Image, TouchableOpacity, StyleSheet } from 'react-native';
 import { User, getFullName } from '../types/User';
+import { Ionicons } from '@expo/vector-icons';
 /**
  * EXPLICAÇÃO:
  * Card de usuário para a lista
@@ -15,18 +16,25 @@ interface UserCardProps {
   isFavorite: boolean;
 }
 
-export default function UserCard({ user, onPress }: UserCardProps) {
+export default function UserCard({ user, onPress, isFavorite}: UserCardProps) {
   return (
     <TouchableOpacity style={styles.card} onPress={onPress}>
       {/* Foto do usuário */}
-      <Image 
-        source={{ uri: user.picture.thumbnail }} 
+      <Image
+        source={{ uri: user.picture.thumbnail }}
         style={styles.avatar}
       />
-      
+
       {/* Nome completo */}
-      <View style={styles.info}>
-        <Text style={styles.name}>{getFullName(user)}</Text>
+      <View style={styles.textContainer}>
+        <View style={styles.nameRow}>
+          <Text style={styles.name}>{getFullName(user)}</Text>
+          {isFavorite && (
+            <View style={styles.favoriteIcon}>
+              <Ionicons name="star" size={18} color="#FFD700" />
+            </View>
+          )}
+      </View>
         <Text style={styles.username}>@{user.login.username}</Text>
       </View>
 
@@ -51,11 +59,13 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     marginRight: 16,
   },
-  info: {
+  textContainer: {
     flex: 1,
+  },
+  nameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    marginBottom: 4, 
   },
   name: {
     fontSize: 16,

@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, Image, StyleSheet, ScrollView, TouchableOpacity, Linking } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { User, getFullName } from '../../src/types/User';
 import { isFavorite, addFavorite, removeFavorite } from '../../src/utils/favorites';
-import { Ionicons } from '@expo/vector-icons';
 
 /*
  * EXPLICAÇÃO:
@@ -32,6 +32,17 @@ export default function Profile() {
         checkFavorite();
     }, [user.login.username]);
 
+    // FUNÇÃO PARA FAVORITO
+        const handleToggleFavorite = async () => {
+        const username = user.login.username;
+        if (isFav) {
+            await removeFavorite(username);
+        } else {
+            await addFavorite(username);
+        }
+        setIsFav(!isFav);
+    };
+
     // FUNÇÃO PARA ABRIR EMAIL
     const handleEmailPress = () => {
         Linking.openURL(`mailto:${user.email}`);
@@ -42,28 +53,18 @@ export default function Profile() {
         Linking.openURL(`tel:${user.phone}`);
     };
 
-    const handleToggleFavorite = async () => {
-        const username = user.login.username;
-        if (isFav) {
-            await removeFavorite(username);
-        } else {
-            await addFavorite(username);
-        }
-        setIsFav(!isFav); // Alterna o estado local
-    };
-
     return (
         <ScrollView style={styles.container}>
-            {/* HEADER COM BOTÃO VOLTAR */}
+            {/* HEADER COM BOTÃO VOLTAR E BOTÃO FAVORITO */}
             <View style={styles.header}>
                 <TouchableOpacity onPress={() => router.back()} style={styles.backButton}>
                     <Text style={styles.backText}>‹ Voltar</Text>
                 </TouchableOpacity>
                 <TouchableOpacity onPress={handleToggleFavorite} style={styles.favoriteButton}>
                     <Ionicons 
-                        name={isFav ? "star" : "star-outline"} // ícone preenchido ou contorno
+                        name={isFav ? "star" : "star-outline"} 
                         size={24} 
-                        color={isFav ? "#FFD700" : "#999"} // cor da estrela
+                        color={isFav ? "#FFD700" : "#999"}
                     />
                 </TouchableOpacity>
             </View>
